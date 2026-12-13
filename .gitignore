@@ -1,0 +1,7 @@
+bin/
+out/
+dist/
+*.class
+.vscode/launch.json
+# db.properties berisi kredensial lokal; hapus baris di bawah jika ingin ikut di-commit
+# db.properties

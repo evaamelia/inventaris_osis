@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="rekap_peminjaman" pageWidth="842" pageHeight="595" orientation="Landscape" whenNoDataType="AllSectionsNoDetail" columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20">
+	<parameter name="TGL_AWAL" class="java.sql.Date"/>
+	<parameter name="TGL_AKHIR" class="java.sql.Date"/>
+	<parameter name="DICETAK_OLEH" class="java.lang.String"/>
+	<queryString><![CDATA[SELECT p.no_peminjaman,
+  CONCAT(a.nama_lengkap, ' (', COALESCE(a.kelas, '-'), ')') AS peminjam,
+  GROUP_CONCAT(CONCAT(b.nama_barang, ' (', d.jumlah, ')') ORDER BY d.id_detail SEPARATOR ', ') AS barang,
+  p.keperluan,
+  DATE_FORMAT(p.tgl_pinjam, '%d/%m/%Y') AS tgl_pinjam,
+  DATE_FORMAT(p.tgl_rencana_kembali, '%d/%m/%Y') AS tgl_rencana,
+  COALESCE(DATE_FORMAT(p.tgl_kembali, '%d/%m/%Y'), '-') AS tgl_kembali,
+  CAST(CASE WHEN p.status IN ('Dipinjam', 'Selesai')
+       THEN GREATEST(DATEDIFF(COALESCE(p.tgl_kembali, CURDATE()), p.tgl_rencana_kembali), 0)
+       ELSE 0 END AS SIGNED) AS telat,
+  COALESCE(pt.nama_lengkap, '-') AS petugas,
+  p.status,
+  CASE WHEN p.status <> 'Selesai' THEN '-' ELSE COALESCE(
+       GROUP_CONCAT(CASE WHEN d.jumlah_rusak > 0
+            THEN CONCAT(b.nama_barang, ': ', d.jumlah_rusak, ' rusak, ', COALESCE(d.catatan_kondisi, '-')) END
+            ORDER BY d.id_detail SEPARATOR '; '), 'Baik') END AS kondisi,
+  CAST(p.denda AS SIGNED) AS denda,
+  COALESCE(p.sanksi, '-') AS sanksi,
+  CAST(SUM(d.jumlah_rusak) AS SIGNED) AS unit_rusak
+FROM peminjaman p
+JOIN pengguna a ON a.id_pengguna = p.id_peminjam
+LEFT JOIN pengguna pt ON pt.id_pengguna = p.id_petugas
+JOIN peminjaman_detail d ON d.no_peminjaman = p.no_peminjaman
+JOIN barang b ON b.id_barang = d.id_barang
+WHERE p.tgl_pinjam BETWEEN $P{TGL_AWAL} AND $P{TGL_AKHIR}
+GROUP BY p.no_peminjaman
+ORDER BY p.tgl_pinjam, p.no_peminjaman]]></queryString>
+<field name="no_peminjaman" class="java.lang.String"/>
+<field name="peminjam" class="java.lang.String"/>
+<field name="barang" class="java.lang.String"/>
+<field name="keperluan" class="java.lang.String"/>
+<field name="tgl_pinjam" class="java.lang.String"/>
+<field name="tgl_rencana" class="java.lang.String"/>
+<field name="tgl_kembali" class="java.lang.String"/>
+<field name="telat" class="java.lang.Integer"/>
+<field name="petugas" class="java.lang.String"/>
+<field name="status" class="java.lang.String"/>
+<field name="kondisi" class="java.lang.String"/>
+<field name="denda" class="java.lang.Integer"/>
+<field name="sanksi" class="java.lang.String"/>
+<field name="unit_rusak" class="java.lang.Integer"/>
+<variable name="TOTAL_TRANSAKSI" class="java.lang.Integer" calculation="Count"><variableExpression><![CDATA[$F{no_peminjaman}]]></variableExpression><initialValueExpression><![CDATA[0]]></initialValueExpression></variable>
+<variable name="TOTAL_TELAT" class="java.lang.Integer" calculation="Sum"><variableExpression><![CDATA[$F{telat} > 0 ? 1 : 0]]></variableExpression><initialValueExpression><![CDATA[0]]></initialValueExpression></variable>
+<variable name="TOTAL_RUSAK" class="java.lang.Integer" calculation="Sum"><variableExpression><![CDATA[$F{unit_rusak}]]></variableExpression><initialValueExpression><![CDATA[0]]></initialValueExpression></variable>
+<variable name="TOTAL_DENDA" class="java.lang.Integer" calculation="Sum"><variableExpression><![CDATA[$F{denda}]]></variableExpression><initialValueExpression><![CDATA[0]]></initialValueExpression></variable>
+<title>
+		<band height="78">
+			<staticText>
+				<reportElement x="0" y="0" width="802" height="22"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"><font size="12" isBold="true"/></textElement>
+				<text><![CDATA[SMK PERTIWI KUNINGAN - SEKRETARIAT OSIS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="22" width="802" height="24"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"><font size="14" isBold="true"/></textElement>
+				<text><![CDATA[LAPORAN REKAPITULASI PEMINJAMAN INVENTARIS]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="0" y="48" width="802" height="18"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"><font size="10" isBold="false"/></textElement>
+				<textFieldExpression><![CDATA["Periode tanggal pinjam: " + new java.text.SimpleDateFormat("dd/MM/yyyy").format($P{TGL_AWAL}) + " s.d. " + new java.text.SimpleDateFormat("dd/MM/yyyy").format($P{TGL_AKHIR})]]></textFieldExpression>
+			</textField>
+		</band>
+	</title>
+	<columnHeader><band height="28">
+<staticText><reportElement x="0" y="0" width="62" height="28" mode="Opaque" forecolor="#FFFFFF" backcolor="#1F3A5F"/><box leftPadding="3" rightPadding="3"><pen lineWidth="0.5" lineColor="#B8C2D6"/></box><textElement textAlignment="Center" verticalAlignment="Middle"><font size="8" isBold="true"/></textElement><text><![CDATA[No. Peminjaman]]></text></staticText>
+<staticText><reportElement x="62" y="0" width="74" height="28" mode="Opaque" forecolor="#FFFFFF" backcolor="#1F3A5F"/><box leftPadding="3" rightPadding="3"><pen lineWidth="0.5" lineColor="#B8C2D6"/></box><textElement textAlignment="Center" verticalAlignment="Middle"><font size="8" isBold="true"/></textElement><text><![CDATA[Peminjam / Kelas]]></text></staticText>
+<staticText><reportElement x="136" y="0" width="100" height="28" mode="Opaque" forecolor="#FFFFFF" backcolor="#1F3A5F"/><box leftPadding="3" rightPadding="3"><pen lineWidth="0.5" lineColor="#B8C2D6"/></box><textElement textAlignment="Center" verticalAlignment="Middle"><font size="8" isBold="true"/></textElement><text><![CDATA[Barang]]></text></staticText>
+<staticText><reportElement x="236" y="0" width="80" height="28" mode="Opaque" forecolor="#FFFFFF" backcolor="#1F3A5F"/><box leftPadding="3" rightPadding="3"><pen lineWidth="0.5" lineColor="#B8C2D6"/></box><textElement textAlignment="Center" verticalAlignment="Middle"><font size="8" isBold="true"/></textElement><text><![CDATA[Keperluan]]></text></staticText>
+<staticText><reportElement x="316" y="0" width="48" height="28" mode="Opaque" forecolor="#FFFFFF" backcolor="#1F3A5F"/><box leftPadding="3" rightPadding="3"><pen lineWidth="0.5" lineColor="#B8C2D6"/></box><textElement textAlignment="Center" verticalAlignment="Middle"><font size="8" isBold="true"/></textElement><text><![CDATA[Tgl Pinjam]]></text></staticText>
+<staticText><reportElement x="364" y="0" width="48" height="28" mode="Opaque" forecolor="#FFFFFF" backcolor="#1F3A5F"/><box leftPadding="3" rightPadding="3"><pen lineWidth="0.5" lineColor="#B8C2D6"/></box><textElement textAlignment="Center" verticalAlignment="Middle"><font size="8" isBold="true"/></textElement><text><![CDATA[Rencana Kembali]]></text></staticText>
+<staticText><reportElement x="412" y="0" width="48" height="28" mode="Opaque" forecolor="#FFFFFF" backcolor="#1F3A5F"/><box leftPadding="3" rightPadding="3"><pen lineWidth="0.5" lineColor="#B8C2D6"/></box><textElement textAlignment="Center" verticalAlignment="Middle"><font size="8" isBold="true"/></textElement><text><![CDATA[Tgl Kembali]]></text></staticText>
+<staticText><reportElement x="460" y="0" width="30" height="28" mode="Opaque" forecolor="#FFFFFF" backcolor="#1F3A5F"/><box leftPadding="3" rightPadding="3"><pen lineWidth="0.5" lineColor="#B8C2D6"/></box><textElement textAlignment="Center" verticalAlignment="Middle"><font size="8" isBold="true"/></textElement><text><![CDATA[Telat (hari)]]></text></staticText>
+<staticText><reportElement x="490" y="0" width="55" height="28" mode="Opaque" forecolor="#FFFFFF" backcolor="#1F3A5F"/><box leftPadding="3" rightPadding="3"><pen lineWidth="0.5" lineColor="#B8C2D6"/></box><textElement textAlignment="Center" verticalAlignment="Middle"><font size="8" isBold="true"/></textElement><text><![CDATA[Petugas]]></text></staticText>
+<staticText><reportElement x="545" y="0" width="48" height="28" mode="Opaque" forecolor="#FFFFFF" backcolor="#1F3A5F"/><box leftPadding="3" rightPadding="3"><pen lineWidth="0.5" lineColor="#B8C2D6"/></box><textElement textAlignment="Center" verticalAlignment="Middle"><font size="8" isBold="true"/></textElement><text><![CDATA[Status]]></text></staticText>
+<staticText><reportElement x="593" y="0" width="90" height="28" mode="Opaque" forecolor="#FFFFFF" backcolor="#1F3A5F"/><box leftPadding="3" rightPadding="3"><pen lineWidth="0.5" lineColor="#B8C2D6"/></box><textElement textAlignment="Center" verticalAlignment="Middle"><font size="8" isBold="true"/></textElement><text><![CDATA[Catatan Kondisi]]></text></staticText>
+<staticText><reportElement x="683" y="0" width="48" height="28" mode="Opaque" forecolor="#FFFFFF" backcolor="#1F3A5F"/><box leftPadding="3" rightPadding="3"><pen lineWidth="0.5" lineColor="#B8C2D6"/></box><textElement textAlignment="Center" verticalAlignment="Middle"><font size="8" isBold="true"/></textElement><text><![CDATA[Denda]]></text></staticText>
+<staticText><reportElement x="731" y="0" width="71" height="28" mode="Opaque" forecolor="#FFFFFF" backcolor="#1F3A5F"/><box leftPadding="3" rightPadding="3"><pen lineWidth="0.5" lineColor="#B8C2D6"/></box><textElement textAlignment="Center" verticalAlignment="Middle"><font size="8" isBold="true"/></textElement><text><![CDATA[Sanksi]]></text></staticText>
+</band></columnHeader>
+<detail><band height="20" splitType="Prevent">
+<textField textAdjust="StretchHeight" isBlankWhenNull="true"><reportElement x="0" y="0" width="62" height="20" stretchType="ContainerHeight"/><box leftPadding="3" rightPadding="3"><pen lineWidth="0.5" lineColor="#B8C2D6"/></box><textElement textAlignment="Left" verticalAlignment="Middle"><font size="8"/></textElement><textFieldExpression><![CDATA[$F{no_peminjaman}]]></textFieldExpression></textField>
+<textField textAdjust="StretchHeight" isBlankWhenNull="true"><reportElement x="62" y="0" width="74" height="20" stretchType="ContainerHeight"/><box leftPadding="3" rightPadding="3"><pen lineWidth="0.5" lineColor="#B8C2D6"/></box><textElement textAlignment="Left" verticalAlignment="Middle"><font size="8"/></textElement><textFieldExpression><![CDATA[$F{peminjam}]]></textFieldExpression></textField>
+<textField textAdjust="StretchHeight" isBlankWhenNull="true"><reportElement x="136" y="0" width="100" height="20" stretchType="ContainerHeight"/><box leftPadding="3" rightPadding="3"><pen lineWidth="0.5" lineColor="#B8C2D6"/></box><textElement textAlignment="Left" verticalAlignment="Middle"><font size="8"/></textElement><textFieldExpression><![CDATA[$F{barang}]]></textFieldExpression></textField>
+<textField textAdjust="StretchHeight" isBlankWhenNull="true"><reportElement x="236" y="0" width="80" height="20" stretchType="ContainerHeight"/><box leftPadding="3" rightPadding="3"><pen lineWidth="0.5" lineColor="#B8C2D6"/></box><textElement textAlignment="Left" verticalAlignment="Middle"><font size="8"/></textElement><textFieldExpression><![CDATA[$F{keperluan}]]></textFieldExpression></textField>
+<textField textAdjust="StretchHeight" isBlankWhenNull="true"><reportElement x="316" y="0" width="48" height="20" stretchType="ContainerHeight"/><box leftPadding="3" rightPadding="3"><pen lineWidth="0.5" lineColor="#B8C2D6"/></box><textElement textAlignment="Center" verticalAlignment="Middle"><font size="8"/></textElement><textFieldExpression><![CDATA[$F{tgl_pinjam}]]></textFieldExpression></textField>
+<textField textAdjust="StretchHeight" isBlankWhenNull="true"><reportElement x="364" y="0" width="48" height="20" stretchType="ContainerHeight"/><box leftPadding="3" rightPadding="3"><pen lineWidth="0.5" lineColor="#B8C2D6"/></box><textElement textAlignment="Center" verticalAlignment="Middle"><font size="8"/></textElement><textFieldExpression><![CDATA[$F{tgl_rencana}]]></textFieldExpression></textField>
+<textField textAdjust="StretchHeight" isBlankWhenNull="true"><reportElement x="412" y="0" width="48" height="20" stretchType="ContainerHeight"/><box leftPadding="3" rightPadding="3"><pen lineWidth="0.5" lineColor="#B8C2D6"/></box><textElement textAlignment="Center" verticalAlignment="Middle"><font size="8"/></textElement><textFieldExpression><![CDATA[$F{tgl_kembali}]]></textFieldExpression></textField>
+<textField textAdjust="StretchHeight" isBlankWhenNull="true"><reportElement x="460" y="0" width="30" height="20" stretchType="ContainerHeight"/><box leftPadding="3" rightPadding="3"><pen lineWidth="0.5" lineColor="#B8C2D6"/></box><textElement textAlignment="Center" verticalAlignment="Middle"><font size="8"/></textElement><textFieldExpression><![CDATA[$F{telat}]]></textFieldExpression></textField>
+<textField textAdjust="StretchHeight" isBlankWhenNull="true"><reportElement x="490" y="0" width="55" height="20" stretchType="ContainerHeight"/><box leftPadding="3" rightPadding="3"><pen lineWidth="0.5" lineColor="#B8C2D6"/></box><textElement textAlignment="Left" verticalAlignment="Middle"><font size="8"/></textElement><textFieldExpression><![CDATA[$F{petugas}]]></textFieldExpression></textField>
+<textField textAdjust="StretchHeight" isBlankWhenNull="true"><reportElement x="545" y="0" width="48" height="20" stretchType="ContainerHeight"/><box leftPadding="3" rightPadding="3"><pen lineWidth="0.5" lineColor="#B8C2D6"/></box><textElement textAlignment="Center" verticalAlignment="Middle"><font size="8"/></textElement><textFieldExpression><![CDATA[$F{status}]]></textFieldExpression></textField>
+<textField textAdjust="StretchHeight" isBlankWhenNull="true"><reportElement x="593" y="0" width="90" height="20" stretchType="ContainerHeight"/><box leftPadding="3" rightPadding="3"><pen lineWidth="0.5" lineColor="#B8C2D6"/></box><textElement textAlignment="Left" verticalAlignment="Middle"><font size="8"/></textElement><textFieldExpression><![CDATA[$F{kondisi}]]></textFieldExpression></textField>
+<textField textAdjust="StretchHeight" isBlankWhenNull="true"><reportElement x="683" y="0" width="48" height="20" stretchType="ContainerHeight"/><box leftPadding="3" rightPadding="3"><pen lineWidth="0.5" lineColor="#B8C2D6"/></box><textElement textAlignment="Right" verticalAlignment="Middle"><font size="8"/></textElement><textFieldExpression><![CDATA["Rp" + String.format(java.util.Locale.forLanguageTag("id-ID"), "%,d", $F{denda})]]></textFieldExpression></textField>
+<textField textAdjust="StretchHeight" isBlankWhenNull="true"><reportElement x="731" y="0" width="71" height="20" stretchType="ContainerHeight"/><box leftPadding="3" rightPadding="3"><pen lineWidth="0.5" lineColor="#B8C2D6"/></box><textElement textAlignment="Left" verticalAlignment="Middle"><font size="8"/></textElement><textFieldExpression><![CDATA[$F{sanksi}]]></textFieldExpression></textField>
+</band></detail>
+<pageFooter>
+		<band height="22">
+			<textField isBlankWhenNull="true">
+				<reportElement x="0" y="2" width="600" height="18"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle"><font size="8" isBold="false"/></textElement>
+				<textFieldExpression><![CDATA["Dicetak oleh: " + $P{DICETAK_OLEH} + " pada " + new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm").format(new java.util.Date())]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="602" y="2" width="200" height="18"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle"><font size="8" isBold="false"/></textElement>
+				<textFieldExpression><![CDATA["Halaman " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+	<summary><band height="40"><textField><reportElement x="0" y="8" width="802" height="28" mode="Opaque" backcolor="#E8EEF8"/><box leftPadding="8"/><textElement verticalAlignment="Middle"><font size="10" isBold="true"/></textElement><textFieldExpression><![CDATA["Total transaksi: " + $V{TOTAL_TRANSAKSI} + "     Terlambat: " + $V{TOTAL_TELAT} + "     Unit rusak: " + $V{TOTAL_RUSAK} + "     Total denda tercatat: Rp" + String.format(java.util.Locale.forLanguageTag("id-ID"), "%,d", $V{TOTAL_DENDA})]]></textFieldExpression></textField></band></summary>
+</jasperReport>

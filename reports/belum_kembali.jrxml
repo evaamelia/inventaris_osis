@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="belum_kembali" pageWidth="842" pageHeight="595" orientation="Landscape" whenNoDataType="AllSectionsNoDetail" columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20">
+	<parameter name="DICETAK_OLEH" class="java.lang.String"/>
+	<queryString><![CDATA[SELECT p.no_peminjaman, a.nama_lengkap AS nama_peminjam, a.kelas, p.tgl_pinjam, p.tgl_rencana_kembali,
+  CAST(DATEDIFF(CURDATE(), p.tgl_rencana_kembali) AS CHAR) AS hari_terlambat,
+  (SELECT GROUP_CONCAT(CONCAT(b.nama_barang, ' (', d.jumlah, ')') ORDER BY d.id_detail SEPARATOR ', ')
+     FROM peminjaman_detail d JOIN barang b ON b.id_barang = d.id_barang
+    WHERE d.no_peminjaman = p.no_peminjaman) AS barang_dipinjam
+FROM peminjaman p JOIN pengguna a ON a.id_pengguna = p.id_peminjam
+WHERE p.status = 'Dipinjam' AND p.tgl_rencana_kembali < CURDATE()
+ORDER BY p.tgl_rencana_kembali, p.no_peminjaman]]></queryString>
+	<field name="no_peminjaman" class="java.lang.String"/>
+	<field name="nama_peminjam" class="java.lang.String"/>
+	<field name="kelas" class="java.lang.String"/>
+	<field name="tgl_pinjam" class="java.sql.Date"/>
+	<field name="tgl_rencana_kembali" class="java.sql.Date"/>
+	<field name="hari_terlambat" class="java.lang.String"/>
+	<field name="barang_dipinjam" class="java.lang.String"/>
+	<variable name="TOTAL_TRANSAKSI" class="java.lang.Integer" calculation="Count">
+		<variableExpression><![CDATA[$F{no_peminjaman}]]></variableExpression>
+		<initialValueExpression><![CDATA[0]]></initialValueExpression>
+	</variable>
+	<title>
+		<band height="78">
+			<staticText>
+				<reportElement x="0" y="0" width="802" height="22"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"><font size="12" isBold="true"/></textElement>
+				<text><![CDATA[SMK PERTIWI KUNINGAN - SEKRETARIAT OSIS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="22" width="802" height="24"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"><font size="14" isBold="true"/></textElement>
+				<text><![CDATA[LAPORAN BARANG BELUM DIKEMBALIKAN (JATUH TEMPO)]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="0" y="48" width="802" height="18"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"><font size="10" isBold="false"/></textElement>
+				<textFieldExpression><![CDATA["Per tanggal " + new java.text.SimpleDateFormat("dd/MM/yyyy").format(new java.util.Date())]]></textFieldExpression>
+			</textField>
+		</band>
+	</title>
+	<columnHeader>
+		<band height="24">
+			<staticText>
+				<reportElement x="0" y="0" width="100" height="24" mode="Opaque" backcolor="#D9E2F3"/>
+				<box leftPadding="3" rightPadding="3"><pen lineWidth="0.5"/></box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"><font size="9" isBold="true"/></textElement>
+				<text><![CDATA[No. Peminjaman]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="100" y="0" width="140" height="24" mode="Opaque" backcolor="#D9E2F3"/>
+				<box leftPadding="3" rightPadding="3"><pen lineWidth="0.5"/></box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"><font size="9" isBold="true"/></textElement>
+				<text><![CDATA[Peminjam]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="240" y="0" width="70" height="24" mode="Opaque" backcolor="#D9E2F3"/>
+				<box leftPadding="3" rightPadding="3"><pen lineWidth="0.5"/></box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"><font size="9" isBold="true"/></textElement>
+				<text><![CDATA[Kelas]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="310" y="0" width="270" height="24" mode="Opaque" backcolor="#D9E2F3"/>
+				<box leftPadding="3" rightPadding="3"><pen lineWidth="0.5"/></box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"><font size="9" isBold="true"/></textElement>
+				<text><![CDATA[Barang Belum Kembali]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="580" y="0" width="70" height="24" mode="Opaque" backcolor="#D9E2F3"/>
+				<box leftPadding="3" rightPadding="3"><pen lineWidth="0.5"/></box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"><font size="9" isBold="true"/></textElement>
+				<text><![CDATA[Tgl Pinjam]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="650" y="0" width="80" height="24" mode="Opaque" backcolor="#D9E2F3"/>
+				<box leftPadding="3" rightPadding="3"><pen lineWidth="0.5"/></box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"><font size="9" isBold="true"/></textElement>
+				<text><![CDATA[Rencana Kembali]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="730" y="0" width="72" height="24" mode="Opaque" backcolor="#D9E2F3"/>
+				<box leftPadding="3" rightPadding="3"><pen lineWidth="0.5"/></box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"><font size="9" isBold="true"/></textElement>
+				<text><![CDATA[Terlambat (hari)]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="22">
+			<textField isBlankWhenNull="true">
+				<reportElement x="0" y="0" width="100" height="22"/>
+				<box leftPadding="3" rightPadding="3"><pen lineWidth="0.5"/></box>
+				<textElement textAlignment="Left" verticalAlignment="Middle"><font size="9" isBold="false"/></textElement>
+				<textFieldExpression><![CDATA[$F{no_peminjaman}]]></textFieldExpression>
+			</textField>
+			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+				<reportElement x="100" y="0" width="140" height="22" stretchType="RelativeToTallestObject"/>
+				<box leftPadding="3" rightPadding="3"><pen lineWidth="0.5"/></box>
+				<textElement textAlignment="Left" verticalAlignment="Middle"><font size="9" isBold="false"/></textElement>
+				<textFieldExpression><![CDATA[$F{nama_peminjam}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="240" y="0" width="70" height="22"/>
+				<box leftPadding="3" rightPadding="3"><pen lineWidth="0.5"/></box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"><font size="9" isBold="false"/></textElement>
+				<textFieldExpression><![CDATA[$F{kelas}]]></textFieldExpression>
+			</textField>
+			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+				<reportElement x="310" y="0" width="270" height="22" stretchType="RelativeToTallestObject"/>
+				<box leftPadding="3" rightPadding="3"><pen lineWidth="0.5"/></box>
+				<textElement textAlignment="Left" verticalAlignment="Middle"><font size="9" isBold="false"/></textElement>
+				<textFieldExpression><![CDATA[$F{barang_dipinjam}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true" pattern="dd/MM/yyyy">
+				<reportElement x="580" y="0" width="70" height="22"/>
+				<box leftPadding="3" rightPadding="3"><pen lineWidth="0.5"/></box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"><font size="9" isBold="false"/></textElement>
+				<textFieldExpression><![CDATA[$F{tgl_pinjam}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true" pattern="dd/MM/yyyy">
+				<reportElement x="650" y="0" width="80" height="22"/>
+				<box leftPadding="3" rightPadding="3"><pen lineWidth="0.5"/></box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"><font size="9" isBold="false"/></textElement>
+				<textFieldExpression><![CDATA[$F{tgl_rencana_kembali}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="730" y="0" width="72" height="22"/>
+				<box leftPadding="3" rightPadding="3"><pen lineWidth="0.5"/></box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"><font size="9" isBold="false"/></textElement>
+				<textFieldExpression><![CDATA[$F{hari_terlambat}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<pageFooter>
+		<band height="22">
+			<textField isBlankWhenNull="true">
+				<reportElement x="0" y="2" width="600" height="18"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle"><font size="8" isBold="false"/></textElement>
+				<textFieldExpression><![CDATA["Dicetak oleh: " + $P{DICETAK_OLEH} + " pada " + new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm").format(new java.util.Date())]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="602" y="2" width="200" height="18"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle"><font size="8" isBold="false"/></textElement>
+				<textFieldExpression><![CDATA["Halaman " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+	<summary>
+		<band height="28">
+			<textField isBlankWhenNull="true">
+				<reportElement x="0" y="6" width="802" height="18"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle"><font size="10" isBold="true"/></textElement>
+				<textFieldExpression><![CDATA["Total transaksi jatuh tempo: " + $V{TOTAL_TRANSAKSI}]]></textFieldExpression>
+			</textField>
+		</band>
+	</summary>
+</jasperReport>

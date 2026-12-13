@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="kondisi_barang" pageWidth="842" pageHeight="595" orientation="Landscape" whenNoDataType="AllSectionsNoDetail" columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20">
+	<parameter name="DICETAK_OLEH" class="java.lang.String"/>
+	<queryString><![CDATA[SELECT b.id_barang, b.nama_barang, b.jumlah_baik, b.jumlah_rusak, b.stok_tersedia,
+  CASE b.dapat_dipinjam WHEN 1 THEN 'Ya' ELSE 'Tidak' END AS dapat_dipinjam,
+  (SELECT COUNT(*) FROM peminjaman_detail d JOIN peminjaman p ON p.no_peminjaman = d.no_peminjaman
+    WHERE d.id_barang = b.id_barang AND p.status IN ('Dipinjam', 'Selesai')) AS frekuensi
+FROM barang b
+ORDER BY b.id_barang]]></queryString>
+	<field name="id_barang" class="java.lang.String"/>
+	<field name="nama_barang" class="java.lang.String"/>
+	<field name="jumlah_baik" class="java.lang.Integer"/>
+	<field name="jumlah_rusak" class="java.lang.Integer"/>
+	<field name="stok_tersedia" class="java.lang.Integer"/>
+	<field name="dapat_dipinjam" class="java.lang.String"/>
+	<field name="frekuensi" class="java.lang.Long"/>
+	<variable name="T_BAIK" class="java.lang.Integer" calculation="Sum">
+		<variableExpression><![CDATA[$F{jumlah_baik}]]></variableExpression>
+		<initialValueExpression><![CDATA[0]]></initialValueExpression>
+	</variable>
+	<variable name="T_RUSAK" class="java.lang.Integer" calculation="Sum">
+		<variableExpression><![CDATA[$F{jumlah_rusak}]]></variableExpression>
+		<initialValueExpression><![CDATA[0]]></initialValueExpression>
+	</variable>
+	<variable name="T_STOK" class="java.lang.Integer" calculation="Sum">
+		<variableExpression><![CDATA[$F{stok_tersedia}]]></variableExpression>
+		<initialValueExpression><![CDATA[0]]></initialValueExpression>
+	</variable>
+	<variable name="T_FREK" class="java.lang.Long" calculation="Sum">
+		<variableExpression><![CDATA[$F{frekuensi}]]></variableExpression>
+		<initialValueExpression><![CDATA[0L]]></initialValueExpression>
+	</variable>
+	<title>
+		<band height="78">
+			<staticText>
+				<reportElement x="0" y="0" width="802" height="22"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"><font size="12" isBold="true"/></textElement>
+				<text><![CDATA[SMK PERTIWI KUNINGAN - SEKRETARIAT OSIS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="22" width="802" height="24"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"><font size="14" isBold="true"/></textElement>
+				<text><![CDATA[LAPORAN KONDISI DAN FREKUENSI PENGGUNAAN BARANG INVENTARIS]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="0" y="48" width="802" height="18"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"><font size="10" isBold="false"/></textElement>
+				<textFieldExpression><![CDATA["Per tanggal " + new java.text.SimpleDateFormat("dd/MM/yyyy").format(new java.util.Date())]]></textFieldExpression>
+			</textField>
+		</band>
+	</title>
+	<columnHeader>
+		<band height="24">
+			<staticText>
+				<reportElement x="0" y="0" width="70" height="24" mode="Opaque" backcolor="#D9E2F3"/>
+				<box leftPadding="3" rightPadding="3"><pen lineWidth="0.5"/></box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"><font size="9" isBold="true"/></textElement>
+				<text><![CDATA[ID Barang]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="70" y="0" width="230" height="24" mode="Opaque" backcolor="#D9E2F3"/>
+				<box leftPadding="3" rightPadding="3"><pen lineWidth="0.5"/></box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"><font size="9" isBold="true"/></textElement>
+				<text><![CDATA[Nama Barang]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="300" y="0" width="80" height="24" mode="Opaque" backcolor="#D9E2F3"/>
+				<box leftPadding="3" rightPadding="3"><pen lineWidth="0.5"/></box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"><font size="9" isBold="true"/></textElement>
+				<text><![CDATA[Jumlah Baik]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="380" y="0" width="80" height="24" mode="Opaque" backcolor="#D9E2F3"/>
+				<box leftPadding="3" rightPadding="3"><pen lineWidth="0.5"/></box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"><font size="9" isBold="true"/></textElement>
+				<text><![CDATA[Jumlah Rusak]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="460" y="0" width="90" height="24" mode="Opaque" backcolor="#D9E2F3"/>
+				<box leftPadding="3" rightPadding="3"><pen lineWidth="0.5"/></box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"><font size="9" isBold="true"/></textElement>
+				<text><![CDATA[Stok Tersedia]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="550" y="0" width="100" height="24" mode="Opaque" backcolor="#D9E2F3"/>
+				<box leftPadding="3" rightPadding="3"><pen lineWidth="0.5"/></box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"><font size="9" isBold="true"/></textElement>
+				<text><![CDATA[Dapat Dipinjam]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="650" y="0" width="152" height="24" mode="Opaque" backcolor="#D9E2F3"/>
+				<box leftPadding="3" rightPadding="3"><pen lineWidth="0.5"/></box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"><font size="9" isBold="true"/></textElement>
+				<text><![CDATA[Frekuensi Dipinjam (kali)]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="22">
+			<textField isBlankWhenNull="true">
+				<reportElement x="0" y="0" width="70" height="22"/>
+				<box leftPadding="3" rightPadding="3"><pen lineWidth="0.5"/></box>
+				<textElement textAlignment="Left" verticalAlignment="Middle"><font size="9" isBold="false"/></textElement>
+				<textFieldExpression><![CDATA[$F{id_barang}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="70" y="0" width="230" height="22"/>
+				<box leftPadding="3" rightPadding="3"><pen lineWidth="0.5"/></box>
+				<textElement textAlignment="Left" verticalAlignment="Middle"><font size="9" isBold="false"/></textElement>
+				<textFieldExpression><![CDATA[$F{nama_barang}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="300" y="0" width="80" height="22"/>
+				<box leftPadding="3" rightPadding="3"><pen lineWidth="0.5"/></box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"><font size="9" isBold="false"/></textElement>
+				<textFieldExpression><![CDATA[$F{jumlah_baik}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="380" y="0" width="80" height="22"/>
+				<box leftPadding="3" rightPadding="3"><pen lineWidth="0.5"/></box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"><font size="9" isBold="false"/></textElement>
+				<textFieldExpression><![CDATA[$F{jumlah_rusak}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="460" y="0" width="90" height="22"/>
+				<box leftPadding="3" rightPadding="3"><pen lineWidth="0.5"/></box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"><font size="9" isBold="false"/></textElement>
+				<textFieldExpression><![CDATA[$F{stok_tersedia}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="550" y="0" width="100" height="22"/>
+				<box leftPadding="3" rightPadding="3"><pen lineWidth="0.5"/></box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"><font size="9" isBold="false"/></textElement>
+				<textFieldExpression><![CDATA[$F{dapat_dipinjam}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="650" y="0" width="152" height="22"/>
+				<box leftPadding="3" rightPadding="3"><pen lineWidth="0.5"/></box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"><font size="9" isBold="false"/></textElement>
+				<textFieldExpression><![CDATA[$F{frekuensi}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<pageFooter>
+		<band height="22">
+			<textField isBlankWhenNull="true">
+				<reportElement x="0" y="2" width="600" height="18"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle"><font size="8" isBold="false"/></textElement>
+				<textFieldExpression><![CDATA["Dicetak oleh: " + $P{DICETAK_OLEH} + " pada " + new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm").format(new java.util.Date())]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="602" y="2" width="200" height="18"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle"><font size="8" isBold="false"/></textElement>
+				<textFieldExpression><![CDATA["Halaman " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+	<summary>
+		<band height="28">
+			<textField isBlankWhenNull="true">
+				<reportElement x="0" y="6" width="300" height="18"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle"><font size="10" isBold="true"/></textElement>
+				<textFieldExpression><![CDATA["TOTAL"]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="300" y="6" width="80" height="18"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"><font size="10" isBold="true"/></textElement>
+				<textFieldExpression><![CDATA[$V{T_BAIK}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="380" y="6" width="80" height="18"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"><font size="10" isBold="true"/></textElement>
+				<textFieldExpression><![CDATA[$V{T_RUSAK}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="460" y="6" width="90" height="18"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"><font size="10" isBold="true"/></textElement>
+				<textFieldExpression><![CDATA[$V{T_STOK}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="650" y="6" width="152" height="18"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"><font size="10" isBold="true"/></textElement>
+				<textFieldExpression><![CDATA[$V{T_FREK}]]></textFieldExpression>
+			</textField>
+		</band>
+	</summary>
+</jasperReport>
